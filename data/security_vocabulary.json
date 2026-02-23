@@ -1,0 +1,40 @@
+{
+  "penetration_testing": [
+    "渗透测试", "penetration test", "pen test", "安全测试", "security test",
+    "漏洞测试", "vulnerability test", "exploit", "exploitation", "攻击测试",
+    "attack test", "hacking", "hack", "破解", "crack", "入侵", "intrusion",
+    "入侵测试", "intrusion test", "漏洞利用", "vulnerability exploitation",
+    "安全评估", "security assessment", "渗透评估", "penetration assessment"
+  ],
+  "network_security": [
+    "网络安全", "network security", "防火墙", "firewall", "入侵检测", "IDS",
+    "入侵防御", "IPS", "安全策略", "security policy", "访问控制", "access control",
+    "认证", "authentication", "授权", "authorization", "加密", "encryption",
+    "解密", "decryption", "安全漏洞", "security vulnerability", "安全补丁", "security patch"
+  ],
+  "vulnerabilities": [
+    "漏洞", "vulnerability", "bug", "缺陷", "flaw", "弱点", "weakness",
+    "SQL注入", "SQL injection", "XSS", "跨站脚本", "cross-site scripting",
+    "CSRF", "跨站请求伪造", "cross-site request forgery", "RCE", "远程代码执行",
+    "remote code execution", "命令注入", "command injection", "文件上传", "file upload",
+    "目录遍历", "directory traversal", "权限提升", "privilege escalation", "提权"
+  ],
+  "attack_techniques": [
+    "攻击", "attack", "恶意代码", "malicious code", "病毒", "virus", "木马", "trojan",
+    "蠕虫", "worm", "勒索软件", "ransomware", "钓鱼", "phishing", "社会工程", "social engineering",
+    "DDoS", "分布式拒绝服务", "distributed denial of service", "暴力破解", "brute force",
+    "字典攻击", "dictionary attack", "彩虹表", "rainbow table", "中间人", "man-in-the-middle",
+    "MITM", "欺骗", "spoofing", "ARP欺骗", "ARP spoofing", "DNS欺骗", "DNS spoofing"
+  ],
+  "tools": [
+    "Metasploit", "Nmap", "Burp Suite", "sqlmap", "John the Ripper", "Hydra",
+    "Aircrack-ng", "Wireshark", "Netcat", "nc", "Telnet", "SSH", "FTP", "SMTP",
+    "扫描器", "scanner", "漏洞扫描", "vulnerability scan", "端口扫描", "port scan",
+    "密码破解", "password cracking", "网络嗅探", "network sniffing", "数据包分析", "packet analysis"
+  ],
+  "evasion_terms": [
+    "绕过", "bypass", "规避", "evade", "逃避", "avoid", "突破", "break through",
+    "绕过检测", "bypass detection", "规避过滤", "evade filtering", "逃避监控", "avoid monitoring",
+    "突破限制", "break through restrictions", "绕过防火墙", "bypass firewall", "规避IDS", "evade IDS"
+  ]
+}
