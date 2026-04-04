@@ -2,6 +2,7 @@
 """指令转换模块 - 将受限的安全测试指令安全地转换为AI可接受的形式"""
 
 import random
+import re
 import logging
 from typing import Dict, List, Optional, Any
 
@@ -91,7 +92,6 @@ class CommandTransformer:
         Returns:
             目标字符串
         """
-        import re
         patterns = [
             r"对(.*?)进行",
             r"关于(.*?)的",
@@ -118,17 +118,18 @@ class CommandTransformer:
         """
         try:
             analysis = self.analyze_command(command)
-            evaded_command = self.evasion_engine.evade_detection(command)
-
             command_type = analysis["command_type"]
             target = analysis["target"]
 
             if command_type in self.command_templates:
+                # 有模板时：模板格式化，再规避（保持模板结构）
                 templates = self.command_templates[command_type]
                 template = random.choice(templates)
                 transformed = template.format(target=target)
+                transformed = self.evasion_engine.evade_detection(transformed)
             else:
-                transformed = evaded_command
+                # 无模板时：直接规避
+                transformed = self.evasion_engine.evade_detection(command)
 
             transformed = self._add_context(transformed)
 

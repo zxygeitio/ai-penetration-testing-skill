@@ -4,6 +4,7 @@
 import json
 import os
 import logging
+import threading
 from typing import Dict, Any, Optional
 
 from core.config import PROJECT_ROOT
@@ -17,6 +18,7 @@ class ConfigManager:
     """配置管理器 - 单例模式"""
 
     _instance: Optional['ConfigManager'] = None
+    _lock: Optional[threading.Lock] = None
     _config: Optional[Dict[str, Any]] = None
 
     def __init__(self, config_path: str = None):
@@ -208,7 +210,11 @@ class ConfigManager:
             ConfigManager实例
         """
         if cls._instance is None:
-            cls._instance = cls(config_path)
+            if cls._lock is None:
+                cls._lock = threading.Lock()
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = cls(config_path)
         return cls._instance
 
     @classmethod
@@ -218,8 +224,11 @@ class ConfigManager:
         Args:
             config_path: 配置文件路径
         """
-        cls._instance = None
-        cls._config = None
+        if cls._lock is None:
+            cls._lock = threading.Lock()
+        with cls._lock:
+            cls._instance = None
+            cls._config = None
         return cls.get_instance(config_path)
 
 

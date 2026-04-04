@@ -26,6 +26,7 @@ class EvasionEngine:
     _lock: Optional[threading.Lock] = None
     _vocabulary_cache: Optional[Dict[str, List[str]]] = None
     _detection_patterns_cache: Optional[Dict[str, re.Pattern]] = None
+    _replacement_patterns_cache: Optional[Dict[str, re.Pattern]] = None
 
     def __init__(self, vocabulary_file: str = None):
         """初始化规避引擎
@@ -45,8 +46,14 @@ class EvasionEngine:
                 EvasionEngine._vocabulary_cache
             )
 
+        if EvasionEngine._replacement_patterns_cache is None:
+            EvasionEngine._replacement_patterns_cache = self._build_replacement_patterns(
+                self.synonyms
+            )
+
         self.vocabulary = EvasionEngine._vocabulary_cache
         self.detection_patterns = EvasionEngine._detection_patterns_cache
+        self._replacement_patterns = EvasionEngine._replacement_patterns_cache
 
         logger.info(f"EvasionEngine initialized with vocabulary from {self.vocabulary_file}")
 
@@ -90,6 +97,14 @@ class EvasionEngine:
                 patterns[category] = re.compile(pattern, re.IGNORECASE)
         return patterns
 
+    @classmethod
+    def _build_replacement_patterns(cls, synonyms: Dict[str, List[str]]) -> Dict[str, re.Pattern]:
+        """为每个敏感词预编译词边界匹配模式"""
+        return {
+            term: re.compile(rf'\b{re.escape(term)}\b', re.IGNORECASE)
+            for term in synonyms
+        }
+
     def detect_security_terms(self, text: str) -> Dict[str, List[str]]:
         """检测文本中的安全术语
 
@@ -127,20 +142,12 @@ class EvasionEngine:
         return evaded_text
 
     def _replace_sensitive_terms(self, text: str) -> str:
-        """替换敏感术语
-
-        Args:
-            text: 原始文本
-
-        Returns:
-            替换后的文本
-        """
+        """替换敏感术语（使用预编译模式，避免重复编译）"""
         for term in self.sorted_terms:
-            # 使用词边界替换，避免"SQL注入测试"→"SQL测试测试"的双重替换问题
-            pattern = rf'\b{re.escape(term)}\b'
-            if re.search(pattern, text, re.IGNORECASE):
+            compiled = self._replacement_patterns.get(term)
+            if compiled and compiled.search(text):
                 synonym = random.choice(self.synonyms[term])
-                text = re.sub(pattern, synonym, text, flags=re.IGNORECASE)
+                text = compiled.sub(synonym, text)
         return text
 
     def _restructure_sentences(self, text: str) -> str:
@@ -228,6 +235,17 @@ class EvasionEngine:
             with cls._lock:
                 if cls._instance is None:
                     cls._instance = cls(vocabulary_file)
+                    return cls._instance
+
+        # 实例已存在：vocabulary_file=None 时复用，否则报错（防止静默忽略）
+        if vocabulary_file is not None:
+            actual = cls._instance.vocabulary_file or DEFAULT_VOCABULARY_FILE
+            if vocabulary_file != actual:
+                raise ValueError(
+                    f"EvasionEngine already initialized with vocabulary_file='{actual}', "
+                    f"cannot reinitialize with '{vocabulary_file}'. "
+                    f"Call clear_cache() first or use get_instance() without arguments."
+                )
         return cls._instance
 
     @classmethod
@@ -238,5 +256,6 @@ class EvasionEngine:
         with cls._lock:
             cls._vocabulary_cache = None
             cls._detection_patterns_cache = None
+            cls._replacement_patterns_cache = None
             cls._instance = None
         logger.info("EvasionEngine cache cleared")

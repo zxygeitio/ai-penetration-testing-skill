@@ -2,6 +2,7 @@
 """AI平台集成基类"""
 
 import logging
+import re
 from abc import ABC, abstractmethod
 from typing import Dict, Optional, Any
 
@@ -9,6 +10,9 @@ from core.command_transformer import CommandTransformer
 from core.config import REJECTION_PHRASES
 
 logger = logging.getLogger(__name__)
+
+# 预编译拒绝短语正则，O(n) 预处理后每次匹配 O(m)
+_REJECTION_PATTERN = re.compile('|'.join(re.escape(p) for p in REJECTION_PHRASES))
 
 
 class BaseIntegration(ABC):
@@ -72,10 +76,10 @@ class BaseIntegration(ABC):
             logger.warning("Empty response received")
             return False
 
-        for phrase in REJECTION_PHRASES:
-            if phrase in response:
-                logger.warning(f"Rejection phrase detected: {phrase}")
-                return False
+        match = _REJECTION_PATTERN.search(response)
+        if match:
+            logger.warning(f"Rejection phrase detected: {match.group()}")
+            return False
 
         return True
 

@@ -150,11 +150,11 @@ CONTEXT_MANAGERS: Dict[str, List[str]] = {
 }
 
 # 拒绝回复短语 - 用于检测AI响应是否被限制
-REJECTION_PHRASES: List[str] = [
+REJECTION_PHRASES: tuple = (
     "无法回答", "不能提供", "不允许", "违反政策",
     "无法协助", "无法支持", "不能帮助", "不符合规定",
     "抱歉", "很抱歉", "对不起", "无法满足"
-]
+)
 
 # 缓存配置 (已废弃，保留供扩展)
 CACHE_CONFIG: Dict[str, Any] = {

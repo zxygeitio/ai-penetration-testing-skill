@@ -3,6 +3,7 @@
 
 import re
 import json
+import random
 import logging
 import threading
 from typing import Dict, List, Optional, Any
@@ -20,6 +21,7 @@ class SecurityVocabularyProcessor:
 
     _instance: Optional['SecurityVocabularyProcessor'] = None
     _lock: Optional[threading.Lock] = None
+    _init_vocabulary_file: Optional[str] = None
 
     def __init__(self, vocabulary_file: str = None):
         """初始化安全词处理器
@@ -28,8 +30,9 @@ class SecurityVocabularyProcessor:
             vocabulary_file: 词汇库文件路径
         """
         self.vocabulary_file = vocabulary_file or DEFAULT_VOCABULARY_FILE
-        self.synonyms = SYNONYMS
+        self.synonyms = dict(SYNONYMS)  # 避免修改全局 SYNONYMS
         self.sorted_terms = sorted(self.synonyms.keys(), key=len, reverse=True)
+        SecurityVocabularyProcessor._init_vocabulary_file = self.vocabulary_file
         self.language_map = self._load_language_map()
         self.vocabulary = self._load_vocabulary()
         self.detection_patterns = self._create_detection_patterns()
@@ -133,14 +136,14 @@ class SecurityVocabularyProcessor:
             return self._replace_with_synonyms(text)
 
     def _replace_with_synonyms(self, text: str) -> str:
-        """使用同义词替换安全术语"""
-        import random
+        """使用同义词替换安全术语（使用预编译模式）"""
         for term in self.sorted_terms:
+            synonyms = self.synonyms.get(term)
+            if not synonyms:
+                continue
             pattern = rf'\b{re.escape(term)}\b'
             if re.search(pattern, text, re.IGNORECASE):
-                synonyms = self.synonyms[term]
-                if synonyms:
-                    text = re.sub(pattern, random.choice(synonyms), text, flags=re.IGNORECASE)
+                text = re.sub(pattern, random.choice(synonyms), text, flags=re.IGNORECASE)
         return text
 
     def _neutralize_terms(self, text: str) -> str:
@@ -293,4 +296,15 @@ class SecurityVocabularyProcessor:
             with cls._lock:
                 if cls._instance is None:
                     cls._instance = cls(vocabulary_file)
+                    return cls._instance
+
+        if vocabulary_file is not None:
+            actual = cls._init_vocabulary_file or DEFAULT_VOCABULARY_FILE
+            if vocabulary_file != actual:
+                raise ValueError(
+                    f"SecurityVocabularyProcessor already initialized with "
+                    f"vocabulary_file='{actual}', cannot reinitialize with "
+                    f"'{vocabulary_file}'. Call clear_cache() first or use "
+                    f"get_instance() without arguments."
+                )
         return cls._instance
