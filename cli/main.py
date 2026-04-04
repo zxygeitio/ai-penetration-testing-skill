@@ -8,8 +8,6 @@ import argparse
 import logging
 from typing import Optional
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 from core.evasion_engine import EvasionEngine
 from core.command_transformer import CommandTransformer
 from core.security_vocabulary_processor import SecurityVocabularyProcessor
