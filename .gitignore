@@ -61,3 +61,6 @@ temp/
 *secret*
 *private*
 credentials.json
+
+# Claude agent local settings
+.claude/
