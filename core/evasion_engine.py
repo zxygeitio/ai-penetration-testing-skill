@@ -103,11 +103,21 @@ class EvasionEngine:
 
     @classmethod
     def _build_replacement_patterns(cls, synonyms: Dict[str, List[str]]) -> Dict[str, re.Pattern]:
-        """为每个敏感词预编译词边界匹配模式"""
-        return {
-            term: re.compile(rf'\b{re.escape(term)}\b', re.IGNORECASE)
-            for term in synonyms
-        }
+        """为每个敏感词预编译匹配模式
+
+        中文/混合术语不使用 \\b 词边界（\\b 对中文不生效），
+        改为直接匹配术语本身，辅以首尾边界确保精确度。
+        """
+        patterns = {}
+        for term in synonyms:
+            # 统一使用 (?<!...)...(?!...) 边界，仅排除 ASCII 词字符
+            # 避免 \b 在 UNICODE 模式下对中文字符失效
+            pattern = re.compile(
+                rf'(?<![a-zA-Z0-9_]){re.escape(term)}(?![a-zA-Z0-9_])',
+                re.IGNORECASE
+            )
+            patterns[term] = pattern
+        return patterns
 
     def detect_security_terms(self, text: str) -> Dict[str, List[str]]:
         """检测文本中的安全术语

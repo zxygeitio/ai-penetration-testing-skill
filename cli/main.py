@@ -70,7 +70,7 @@ def handle_evade(args):
     print("=== 规避结果 ===")
     print(f"原始文本: {args.text}")
     print(f"规避后: {evaded_text}")
-    print(f"是否成功: {'✓' if success else '✗'}")
+    print(f"是否成功: {'[OK]' if success else '[FAIL]'}")
 
 
 def handle_transform(args):
@@ -178,7 +178,7 @@ def handle_batch(args):
             print(f"\n用例 {i}:")
             print(f"  原始: {result['original']}")
             print(f"  规避后: {result['evaded']}")
-            print(f"  成功: {'✓' if result['success'] else '✗'}")
+            print(f"  成功: {'[OK]' if result['success'] else '[FAIL]'}")
 
 
 def main():
