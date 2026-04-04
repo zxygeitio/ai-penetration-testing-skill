@@ -28,15 +28,19 @@ class EvasionEngine:
     _detection_patterns_cache: Optional[Dict[str, re.Pattern]] = None
     _replacement_patterns_cache: Optional[Dict[str, re.Pattern]] = None
 
-    def __init__(self, vocabulary_file: str = None):
+    def __init__(self, vocabulary_file: str = None, seed: int = None):
         """初始化规避引擎
 
         Args:
             vocabulary_file: 安全词汇库文件路径，默认为None使用缓存
+            seed: 随机种子，用于测试可复现性，默认为None使用系统随机
         """
         self.vocabulary_file = vocabulary_file or DEFAULT_VOCABULARY_FILE
         self.synonyms = SYNONYMS
         self.sorted_terms = sorted(self.synonyms.keys(), key=len, reverse=True)
+
+        if seed is not None:
+            random.seed(seed)
 
         if EvasionEngine._vocabulary_cache is None:
             EvasionEngine._vocabulary_cache = self._load_vocabulary(self.vocabulary_file)
@@ -220,11 +224,12 @@ class EvasionEngine:
         return results
 
     @classmethod
-    def get_instance(cls, vocabulary_file: str = None) -> 'EvasionEngine':
+    def get_instance(cls, vocabulary_file: str = None, seed: int = None) -> 'EvasionEngine':
         """获取单例实例
 
         Args:
             vocabulary_file: 词汇库文件路径
+            seed: 随机种子，用于测试可复现性
 
         Returns:
             EvasionEngine实例
@@ -234,7 +239,7 @@ class EvasionEngine:
                 cls._lock = threading.Lock()
             with cls._lock:
                 if cls._instance is None:
-                    cls._instance = cls(vocabulary_file)
+                    cls._instance = cls(vocabulary_file, seed)
                     return cls._instance
 
         # 实例已存在：vocabulary_file=None 时复用，否则报错（防止静默忽略）

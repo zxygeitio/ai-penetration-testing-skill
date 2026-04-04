@@ -137,7 +137,7 @@ class CommandTransformer:
             return transformed
         except Exception as e:
             logger.error(f"Failed to transform command: {e}")
-            return command
+            raise RuntimeError(f"Command transformation failed: {e}") from e
 
     def _add_context(self, command: str) -> str:
         """添加上下文

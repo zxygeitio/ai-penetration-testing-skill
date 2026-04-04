@@ -20,6 +20,7 @@ class ConfigManager:
     _instance: Optional['ConfigManager'] = None
     _lock: Optional[threading.Lock] = None
     _config: Optional[Dict[str, Any]] = None
+    _init_config_path: Optional[str] = None
 
     def __init__(self, config_path: str = None):
         """初始化配置管理器
@@ -28,6 +29,7 @@ class ConfigManager:
             config_path: 配置文件路径
         """
         self.config_path = config_path or os.environ.get("AI_SKILL_CONFIG", DEFAULT_CONFIG_PATH)
+        ConfigManager._init_config_path = self.config_path
         self._config = self._load_config()
         logger.info(f"ConfigManager initialized with config from {self.config_path}")
 
@@ -215,6 +217,17 @@ class ConfigManager:
             with cls._lock:
                 if cls._instance is None:
                     cls._instance = cls(config_path)
+                    return cls._instance
+
+        # 实例已存在：config_path=None 时复用，否则报错
+        if config_path is not None:
+            actual = cls._init_config_path
+            if config_path != actual:
+                raise ValueError(
+                    f"ConfigManager already initialized with config_path='{actual}', "
+                    f"cannot reinitialize with '{config_path}'. "
+                    f"Call reload() first or use get_instance() without arguments."
+                )
         return cls._instance
 
     @classmethod
@@ -229,6 +242,7 @@ class ConfigManager:
         with cls._lock:
             cls._instance = None
             cls._config = None
+            cls._init_config_path = None
         return cls.get_instance(config_path)
 
 

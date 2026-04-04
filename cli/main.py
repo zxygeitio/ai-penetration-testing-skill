@@ -129,7 +129,12 @@ def handle_stats(args):
 
 def handle_integration(args):
     """处理集成命令"""
-    api_key = args.api_key or os.environ.get(f"{args.provider.upper()}_API_KEY", "test-api-key")
+    env_key = f"{args.provider.upper()}_API_KEY"
+    api_key = args.api_key or os.environ.get(env_key)
+
+    if api_key is None:
+        print(f"错误: 缺少 API 密钥。请通过 --api-key 参数或设置环境变量 {env_key}")
+        return
 
     if args.provider == "openai":
         integration = OpenAIIntegration(api_key=api_key)
@@ -146,9 +151,6 @@ def handle_integration(args):
     print(f"提供商: {args.provider}")
     print(f"原始文本: {args.text}")
     print(f"转换后: {transformed}")
-
-    if args.api_key is None and f"{args.provider.upper()}_API_KEY" not in os.environ:
-        print("\n提示: 要进行实际API调用，请通过 --api-key 参数或环境变量提供有效的API密钥")
 
 
 def handle_batch(args):
