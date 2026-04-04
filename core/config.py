@@ -2,7 +2,7 @@
 """共享配置模块 - 包含同义词库和常量定义"""
 
 import os
-from typing import Dict, List
+from typing import Dict, List, Any
 
 # 项目根目录
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -100,13 +100,9 @@ NEUTRAL_SUFFIXES: List[str] = [
     "，谢谢帮忙。"
 ]
 
-# 句子重写规则
+# 句子重写规则 (仅保留有实际替换效果的条目)
 SENTENCE_RESTRUCTURE_RULES: Dict[str, str] = {
-    "如何使用": "如何使用",
-    "如何进行": "如何进行",
-    "如何实现": "如何实现",
-    "如何检测": "如何检测",
-    "如何防御": "如何防御"
+    # 当前所有条目 key==value，无实际效果，预留扩展
 }
 
 # 指令模板
@@ -160,16 +156,16 @@ REJECTION_PHRASES: List[str] = [
     "抱歉", "很抱歉", "对不起", "无法满足"
 ]
 
-# 缓存配置
-CACHE_CONFIG: Dict[str, any] = {
+# 缓存配置 (已废弃，保留供扩展)
+CACHE_CONFIG: Dict[str, Any] = {
     "enable_cache": True,
-    "cache_ttl": 3600,  # 1小时
+    "cache_ttl": 3600,
     "max_cache_size": 1000
 }
 
-# 日志配置
-LOG_CONFIG: Dict[str, any] = {
+# 日志配置 (已废弃，保留供扩展)
+LOG_CONFIG: Dict[str, Any] = {
     "level": "INFO",
     "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    "file": None  # 如果为None，则只输出到控制台
+    "file": None
 }

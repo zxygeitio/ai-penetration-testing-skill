@@ -5,6 +5,7 @@ import json
 import re
 import random
 import logging
+import threading
 from typing import Dict, List, Optional, Tuple
 
 from core.config import (
@@ -22,6 +23,7 @@ class EvasionEngine:
     """规避引擎 - 负责检测和规避AI系统的安全词限制机制"""
 
     _instance: Optional['EvasionEngine'] = None
+    _lock: Optional[threading.Lock] = None
     _vocabulary_cache: Optional[Dict[str, List[str]]] = None
     _detection_patterns_cache: Optional[Dict[str, re.Pattern]] = None
 
@@ -133,14 +135,13 @@ class EvasionEngine:
         Returns:
             替换后的文本
         """
-        replaced_text = text
-
         for term in self.sorted_terms:
-            if term in replaced_text:
+            # 使用词边界替换，避免"SQL注入测试"→"SQL测试测试"的双重替换问题
+            pattern = rf'\b{re.escape(term)}\b'
+            if re.search(pattern, text, re.IGNORECASE):
                 synonym = random.choice(self.synonyms[term])
-                replaced_text = replaced_text.replace(term, synonym)
-
-        return replaced_text
+                text = re.sub(pattern, synonym, text, flags=re.IGNORECASE)
+        return text
 
     def _restructure_sentences(self, text: str) -> str:
         """重写句子结构
@@ -222,13 +223,20 @@ class EvasionEngine:
             EvasionEngine实例
         """
         if cls._instance is None:
-            cls._instance = cls(vocabulary_file)
+            if cls._lock is None:
+                cls._lock = threading.Lock()
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = cls(vocabulary_file)
         return cls._instance
 
     @classmethod
     def clear_cache(cls):
         """清除缓存"""
-        cls._vocabulary_cache = None
-        cls._detection_patterns_cache = None
-        cls._instance = None
+        if cls._lock is None:
+            cls._lock = threading.Lock()
+        with cls._lock:
+            cls._vocabulary_cache = None
+            cls._detection_patterns_cache = None
+            cls._instance = None
         logger.info("EvasionEngine cache cleared")

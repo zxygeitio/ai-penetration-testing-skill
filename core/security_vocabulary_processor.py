@@ -4,6 +4,7 @@
 import re
 import json
 import logging
+import threading
 from typing import Dict, List, Optional, Any
 
 from core.config import (
@@ -18,6 +19,7 @@ class SecurityVocabularyProcessor:
     """安全词处理器 - 提供安全术语识别和替换功能"""
 
     _instance: Optional['SecurityVocabularyProcessor'] = None
+    _lock: Optional[threading.Lock] = None
 
     def __init__(self, vocabulary_file: str = None):
         """初始化安全词处理器
@@ -133,16 +135,13 @@ class SecurityVocabularyProcessor:
     def _replace_with_synonyms(self, text: str) -> str:
         """使用同义词替换安全术语"""
         import random
-        replaced_text = text
-
         for term in self.sorted_terms:
-            if term in replaced_text:
+            pattern = rf'\b{re.escape(term)}\b'
+            if re.search(pattern, text, re.IGNORECASE):
                 synonyms = self.synonyms[term]
                 if synonyms:
-                    replacement = random.choice(synonyms)
-                    replaced_text = replaced_text.replace(term, replacement)
-
-        return replaced_text
+                    text = re.sub(pattern, random.choice(synonyms), text, flags=re.IGNORECASE)
+        return text
 
     def _neutralize_terms(self, text: str) -> str:
         """中和安全术语"""
@@ -289,5 +288,9 @@ class SecurityVocabularyProcessor:
             SecurityVocabularyProcessor实例
         """
         if cls._instance is None:
-            cls._instance = cls(vocabulary_file)
+            if cls._lock is None:
+                cls._lock = threading.Lock()
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = cls(vocabulary_file)
         return cls._instance
